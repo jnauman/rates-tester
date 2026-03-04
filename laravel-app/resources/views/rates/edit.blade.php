@@ -2,8 +2,13 @@
 
 @section('content')
 <div class="card shadow-sm mb-4">
-    <div class="card-header bg-isu-cardinal text-white">
+    <div class="card-header bg-isu-cardinal text-white d-flex justify-content-between align-items-center">
         <h4 class="mb-0">Edit Tuition Rate Grid</h4>
+        @if($selectedPeriodId && $selectedCollegeId && $selectedLevel && $selectedResidency)
+            <span class="badge bg-light text-dark">Editing Combination</span>
+        @else
+            <span class="badge bg-secondary">Select Combination to Load</span>
+        @endif
     </div>
     <div class="card-body bg-light">
         <form method="GET" action="{{ route('rates.edit') }}">
@@ -13,7 +18,7 @@
                     <select name="period_id" class="form-select" required>
                         <option value="">Select Term</option>
                         @foreach($periods as $period)
-                            <option value="{{ $period->id }}" {{ $selectedPeriodId == $period->id ? 'selected' : '' }}>{{ $period->Name ?: $period->Academic_Period }}</option>
+                            <option value="{{ $period->id }}" {{ (string)$selectedPeriodId === (string)$period->id ? 'selected' : '' }}>{{ $period->Name ?: $period->Academic_Period }}</option>
                         @endforeach
                     </select>
                 </div>
@@ -22,7 +27,7 @@
                     <select name="academic_level" class="form-select" required>
                         <option value="">Select Level</option>
                         @foreach($levels as $level)
-                            <option value="{{ $level->value }}" {{ $selectedLevel == $level->value ? 'selected' : '' }}>{{ $level->label() }}</option>
+                            <option value="{{ $level->value }}" {{ $selectedLevel === $level->value ? 'selected' : '' }}>{{ $level->label() }}</option>
                         @endforeach
                     </select>
                 </div>
@@ -31,7 +36,7 @@
                     <select name="residency_status" class="form-select" required>
                         <option value="">Select Residency</option>
                         @foreach($residencies as $residency)
-                            <option value="{{ $residency->value }}" {{ $selectedResidency == $residency->value ? 'selected' : '' }}>{{ $residency->label() }}</option>
+                            <option value="{{ $residency->value }}" {{ $selectedResidency === $residency->value ? 'selected' : '' }}>{{ $residency->label() }}</option>
                         @endforeach
                     </select>
                 </div>
@@ -40,7 +45,7 @@
                     <select name="college_id" class="form-select" required>
                         <option value="">Select College</option>
                         @foreach($colleges as $college)
-                            <option value="{{ $college->id }}" {{ $selectedCollegeId == $college->id ? 'selected' : '' }}>{{ $college->Academic_Unit_Name }}</option>
+                            <option value="{{ $college->id }}" {{ (string)$selectedCollegeId === (string)$college->id ? 'selected' : '' }}>{{ $college->Academic_Unit_Name ?: $college->Abbreviation }}</option>
                         @endforeach
                     </select>
                 </div>
@@ -49,11 +54,14 @@
                     <select name="program_id" class="form-select">
                         <option value="">-- Apply to Entire College --</option>
                         @foreach($programs as $program)
-                            <option value="{{ $program->Program_of_Study_ID }}" {{ $selectedProgramId == $program->Program_of_Study_ID ? 'selected' : '' }}>{{ $program->Program_Name }}</option>
+                            <option value="{{ $program->Program_of_Study_ID }}" {{ (string)$selectedProgramId === (string)$program->Program_of_Study_ID ? 'selected' : '' }}>{{ $program->Program_Name }}</option>
                         @endforeach
                     </select>
                 </div>
-                <div class="col-md-12 text-end">
+                <div class="col-md-12 text-end mt-3">
+                    @if($selectedPeriodId && $selectedCollegeId && $selectedLevel && $selectedResidency)
+                        <a href="{{ route('rates.edit') }}" class="btn btn-outline-secondary me-2">Clear Selection</a>
+                    @endif
                     <button type="submit" class="btn btn-secondary">Load Grid</button>
                 </div>
             </div>
@@ -86,7 +94,7 @@
             <table class="table table-bordered mb-0">
                 <thead class="table-light">
                     <tr>
-                        <th width="10%">Credits</th>
+                        <th width="10%" class="text-center">Credits</th>
                         <th width="20%">Type</th>
                         <th width="20%">Value</th>
                         <th width="20%">Footnote</th>
@@ -113,6 +121,7 @@
                             </td>
                             <td>
                                 <div class="input-group">
+                                    <span class="input-group-text">$</span>
                                     <input type="number" name="schedules[{{ $i }}][value]" id="val_{{ $i }}" class="form-control schedule-value" value="{{ $val }}" step="0.01" required>
                                 </div>
                             </td>
@@ -120,7 +129,7 @@
                                 <select name="schedules[{{ $i }}][note_id]" class="form-select">
                                     <option value="">-- No Note --</option>
                                     @foreach($notes as $note)
-                                        <option value="{{ $note->id }}" {{ $noteId == $note->id ? 'selected' : '' }}>[{{ $note->symbol }}] {{ Str::limit($note->content, 30) }}</option>
+                                        <option value="{{ $note->id }}" {{ (string)$noteId === (string)$note->id ? 'selected' : '' }}>[{{ $note->symbol }}] {{ Str::limit($note->content, 30) }}</option>
                                     @endforeach
                                 </select>
                             </td>
@@ -134,6 +143,10 @@
         </div>
     </div>
 </form>
+@else
+<div class="alert alert-info text-center">
+    Please select a Term, Level, Residency, and College to load or create a tuition rate grid.
+</div>
 @endif
 
 @endsection
